@@ -23,7 +23,7 @@ Before deploying, open **Project Settings → Environment Variables** and add:
 
 - `GEMINI_API_KEY`: your key from Google AI Studio.
 - `GEMINI_MODEL`: `gemini-3.5-flash` (optional because this is already the default).
-- `ALLOWED_ORIGINS`: `*` for the simplest same-origin deployment. You can later replace it with your production URL.
+- `ALLOWED_ORIGINS`: leave unset. The site calls `/api/chat` from the same origin, which needs no CORS. Set it only if another site must call the API.
 
 Apply the variables to **Production**, **Preview**, and **Development** as needed. Never put the real key in HTML, GitHub, or `vercel.json`.
 
@@ -55,3 +55,11 @@ Then visit `http://127.0.0.1:8000`, check `http://127.0.0.1:8000/api/health`, an
 - `geminiConfigured:false`: add `GEMINI_API_KEY` in Vercel and redeploy.
 - HTTP 502 from `/api/chat`: inspect **Vercel → Project → Logs**; confirm the model name and API-key permissions.
 - Frontend loads but chat says the server is offline: confirm this is one Vercel project and the frontend still calls `/api/chat`.
+
+## Chat rate limits
+
+`/api/chat` allows each visitor 6 messages a minute and 60 a day, and 60 messages a minute across all visitors. Override with `CHAT_LIMIT_PER_MINUTE`, `CHAT_LIMIT_PER_DAY` and `CHAT_GLOBAL_LIMIT_PER_MINUTE`. The counters live in each serverless instance's memory, so they stop casual scripting but are not a hard cap; for that, move them to a shared store such as Upstash Redis.
+
+## Deployment Protection
+
+Recruiters must be able to open the production URL without a Vercel login. In **Project Settings → Deployment Protection**, make sure Vercel Authentication does not cover the production domain, then open the site in a private window to confirm.

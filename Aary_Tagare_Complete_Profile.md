@@ -3,7 +3,19 @@ AARY TAGARE
 AI Engineer | Applied AI / ML | Generative AI | RAG | NLP
 
 Kolhapur, Maharashtra, India  •  tagareaary@gmail.com  •  +91-9175498114
-LinkedIn: linkedin.com/in/aary-tagare14  •  GitHub: github.com/aarya008
+LinkedIn: linkedin.com/in/aarytagare  •  GitHub: github.com/aarya008
+Résumé (PDF): available from the "Résumé" button on this website
+
+Publications use the byline "Aarya Tagare"; Aary and Aarya are the same person.
+
+
+## Availability & What Aary Is Looking For
+
+- Status: actively looking for a full-time role and available to start now. The AI Engineer internship at Koptotech ran from April 2026 to November 2026 and has ended.
+- Target roles: AI Engineer, ML Engineer, Generative AI Engineer (0–2 years of experience).
+- Location: based in Kolhapur, India. Willing to relocate to Pune, Mumbai, Bangalore, Hyderabad or Delhi NCR, or to work remotely from India. Indian citizen; no visa sponsorship needed.
+- Interested in: shipping AI features to real users, LLMs, agents and RAG, owning systems end to end (data to model to API), and learning from experienced AI engineers.
+- Best way to get in touch: email tagareaary@gmail.com, or connect on LinkedIn.
 
 
 ## 1. Personal & Professional Overview
@@ -14,6 +26,12 @@ The strongest evidence of this transition is a progression from electrical/embed
 
 
 ## 2. Education
+
+| Period | Institution | Qualification | Result |
+| --- | --- | --- | --- |
+| Nov 2022 – Jul 2025 | Kolhapur Institute of Technology, Kolhapur | B.Tech in Electrical Engineering | CGPA 8.1 |
+| 2019–2022 | Government Polytechnic, Kolhapur | Diploma in Electrical Engineering | 76.94% |
+| 2018–2019 | Sau. S. M. Lohia High School, Kolhapur | 10th / SSC Board | 86.20% |
 
 
 ## 3. Transition from Electrical Engineering to AI/ML
@@ -28,17 +46,17 @@ Rather than abandoning his engineering background, his trajectory combines it wi
 
 ### Koptotech LLP — AI Engineer Intern
 
-Jan 2026 – Present | Kolhapur
+Apr 2026 – Nov 2026 | Kolhapur (internship completed)
 
-- Built a production-oriented face recognition system using InsightFace (RetinaFace + ArcFace) and ChromaDB vector search.
+Two production systems, both described in detail under Major AI / ML Projects below:
 
-- Implemented cosine-similarity matching across multi-album image collections with O(1) deduplication using in-memory ID sets.
+- Customer Dish Preference Predictor: end-to-end ML pipeline over 1.5M+ records across 22 food categories; LightGBM with 150+ engineered features tuned with Optuna; 65.9% Top-3 and 83.2% Top-5 accuracy; automated data sourcing cut manual data handling by more than 40%.
 
-- Developed a closed-eye detection pipeline using 106-point facial landmarks, affine-aligned eye crops, and batch ViT inference with Hugging Face Transformers and PyTorch.
+- AI Face Search System: face detection, embedding and retrieval pipeline with RetinaFace, ArcFace, FastAPI and Qdrant across large multi-album image collections, with cosine-similarity matching and O(1) deduplication using in-memory ID sets.
 
-- Reduced per-photo model calls by approximately 60% through single-forward-pass batching.
+- Closed-eye detection using 106-point facial landmarks, affine-aligned eye crops and ViT inference (Hugging Face Transformers, PyTorch). Batching every eye patch in a photo into one GPU forward pass cut ViT calls from 2N to 1 per photo (up to 40× fewer on a 20-person group photo).
 
-- Work demonstrates practical experience taking computer-vision models beyond experimentation into scalable processing pipelines.
+- Replaced N Qdrant indexing round-trips per photo with one bulk upsert.
 
 
 ### Elmos Semiconductor — Project Intern
@@ -55,6 +73,21 @@ Sep 2024 – Mar 2025 | Kolhapur
 
 
 ## 5. Major AI / ML Projects
+
+
+### AI Briefing — Daily AI News Aggregator (Nov 2026)
+
+Technologies: Python, LLM APIs (Gemini, OpenAI, Claude, Groq, Ollama, any OpenAI-compatible server), GitHub Actions, GitHub Pages, unit testing
+
+Live demo: https://aarya008.github.io/ai-briefing/demo/  •  Code: https://github.com/aarya008/ai-briefing
+
+- Built a Python pipeline that collects AI news every day from company blogs (RSS), Hacker News, Reddit, X, LinkedIn and Instagram, summarises each post with an LLM, and publishes a static site to GitHub Pages through a scheduled GitHub Actions workflow.
+
+- Wrote a provider-agnostic LLM layer with schema-enforced JSON output and automatic model fallback.
+
+- Designed HOT, a cross-platform ranking score that compares each post's engagement with its own platform's baseline (log-scale median and MAD, shrinkage toward a prior, age correction) and merges posts about the same story.
+
+- Covered by 57 unit tests run in CI.
 
 
 ### Automotive Manual Intelligence System — RAG
@@ -156,7 +189,7 @@ Technologies: Python, RetinaFace, ArcFace, QdrantDB, FastAPI, Celery/Redis, Open
 
 - Engineered closed-eye detection using 106-point facial landmark extraction and ViT-based classification, with affine-aligned eye crops.
 
-- Optimized inference by batching eye crops into a single forward pass, reducing model inference calls by approximately 60%.
+- Optimized inference by batching all eye crops in a photo into a single forward pass: ViT calls went from 2N to 1 per photo (up to 40× fewer on a 20-person group photo). Qdrant indexing went from N round-trips to one bulk upsert per photo.
 
 - Achieved approximately 90% production recognition accuracy; the closed-eye detection component achieved about 80% accuracy.
 
@@ -231,7 +264,7 @@ Across these projects, Aary has repeatedly worked on end-to-end AI pipelines rat
 
 Published in the 15th International Conference on Computing, Communication and Networking Technologies (ICCCNT), IIT Mandi, 2024.
 
-Author: Aary Tagare, et al.
+Author: Aarya Tagare, et al. (Aary publishes under the byline "Aarya Tagare")
 
 DOI: 10.1109/ICCCNT61001.2024.10723321
 
@@ -242,15 +275,15 @@ This research was an important turning point in Aary’s career direction: resea
 
 Programming: Python, Java, SQL, Embedded C
 
-AI / ML: Machine Learning, NLP, PyTorch, scikit-learn, computer vision
+AI / ML: Machine Learning, NLP, PyTorch, scikit-learn, LightGBM, Optuna, feature engineering, time-aware validation, model evaluation, computer vision (RetinaFace, ArcFace, InsightFace, ViT)
 
-Generative AI: LLMs, RAG, vector embeddings, semantic search, prompt engineering
+Generative AI: LLMs (Gemini, OpenAI, Claude, Groq), RAG and hybrid RAG, RAG evaluation, AI agents, NL-to-SQL, vector embeddings, semantic search, prompt engineering
 
 Frameworks & Libraries: LangChain, Hugging Face Transformers, Pandas, NumPy, Matplotlib, Seaborn
 
-Vector / Data Systems: ChromaDB, document ingestion pipelines, PDF processing, data pipelines
+Vector / Data Systems: Qdrant, ChromaDB, PostgreSQL, document ingestion pipelines, PDF processing, data pipelines
 
-Backend / Deployment: FastAPI, Docker, Streamlit, Git
+Backend / Deployment: FastAPI, Streamlit, Git, GitHub Actions, AWS, Docker (basics)
 
 Engineering Fundamentals: OOP, data structures, algorithms, SDLC, computer networks, operating systems
 
@@ -259,7 +292,9 @@ Embedded / Hardware: PCB schematic design, microcontrollers, BLDC motor control,
 
 ## 8. Certifications & Learning
 
-- IBM Generative AI Engineering Professional Certificate
+- IBM Generative AI Engineering Professional Certificate (IBM, Coursera). Credential ID 98H017IWX673. Verify: https://www.coursera.org/account/accomplishments/professional-cert/98H017IWX673
+
+- Career Essentials in Generative AI (Microsoft and LinkedIn)
 
 - Google Cybersecurity Professional Certificate
 
@@ -294,20 +329,3 @@ Aary’s profile is best characterized as an early-career Applied AI Engineer wi
 
 Current career direction: AI Engineer / ML Engineer / Generative AI Engineer, with particular strength in RAG systems, NLP, document intelligence, computer vision, and end-to-end AI application development.
 
-
-## 12. Source & Accuracy Notes
-
-This profile consolidates information supplied in the current conversation and information available from the user's previous career/resume materials and project discussions. Where earlier resume versions contained different diploma-score figures, the current user-provided figure of 76.94% is used here.
-
-
-### Education
-
-| Period | Institution | Qualification | Result |
-
-| --- | --- | --- | --- |
-
-| 2018–2019 | Sau. S. M. Lohia High School, Kolhapur | 10th / SSC Board | 86.20% |
-
-| 2019–2022 | Government Polytechnic, Kolhapur | Diploma in Electrical Engineering | 76.94% |
-
-| 2022–2025 | Kolhapur Institute of Technology, Kolhapur | B.Tech in Electrical Engineering | CGPA 8.1 |

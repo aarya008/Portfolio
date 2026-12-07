@@ -1,10 +1,12 @@
 import asyncio
 import os
+import time
+from collections import defaultdict, deque
 from pathlib import Path
 from typing import Literal
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -35,6 +37,7 @@ Rules:
 - Be concise, confident, natural, and friendly. Address every part of multi-part questions and use more detail when requested.
 - Output plain text only. Do not use Markdown formatting, especially bold markers such as **; use simple headings or line breaks instead.
 - If information is not in the profile, say you do not have that detail.
+- When asked about Aary's current status, say Aary is available now and looking for a full-time AI / ML Engineer role; do not describe Aary as unemployed.
 - Never say "as an AI" or "as a language model."
 - Keep default answers to about 4–6 sentences unless the visitor asks for more detail. Always finish the answer; do not stop mid-sentence.
 - When asked about a project, explain what Aary built, why it matters, and measurable outcomes when available.
@@ -50,13 +53,56 @@ class ChatRequest(BaseModel):
     history: list[HistoryItem] = Field(default_factory=list, max_length=12)
 
 app = FastAPI(title="Karma — Aary Tagare Portfolio Assistant")
-origins = [x.strip() for x in os.getenv("ALLOWED_ORIGINS", "*").split(",") if x.strip()]
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins or ["*"],
-    allow_methods=["POST", "GET"],
-    allow_headers=["Content-Type"],
+
+# The site calls /api/chat from the same origin, which needs no CORS. Cross-origin
+# access is only enabled when ALLOWED_ORIGINS is set explicitly.
+origins = [x.strip() for x in os.getenv("ALLOWED_ORIGINS", "").split(",") if x.strip()]
+if origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins,
+        allow_methods=["POST", "GET"],
+        allow_headers=["Content-Type"],
+    )
+
+# Per-visitor rate limits keep the public endpoint from burning the Gemini quota.
+# They live in instance memory, so on serverless they apply per warm instance:
+# enough to stop casual scripting; use a shared store (e.g. Upstash Redis) for hard limits.
+RATE_LIMITS = (
+    (60, int(os.getenv("CHAT_LIMIT_PER_MINUTE", "6"))),
+    (86_400, int(os.getenv("CHAT_LIMIT_PER_DAY", "60"))),
 )
+GLOBAL_LIMIT_PER_MINUTE = int(os.getenv("CHAT_GLOBAL_LIMIT_PER_MINUTE", "60"))
+MAX_HISTORY_CHARS = 12_000
+_hits: dict[str, deque] = defaultdict(deque)
+_global_hits: deque = deque()
+
+def client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+def check_rate_limit(ip: str) -> None:
+    now = time.monotonic()
+    window = max(seconds for seconds, _ in RATE_LIMITS)
+    hits = _hits[ip]
+    while hits and now - hits[0] > window:
+        hits.popleft()
+    while _global_hits and now - _global_hits[0] > 60:
+        _global_hits.popleft()
+    for seconds, limit in RATE_LIMITS:
+        if sum(1 for t in hits if now - t <= seconds) >= limit:
+            raise HTTPException(status_code=429, detail="Karma has answered a lot of questions from you already. Please try again later, or email Aary at tagareaary@gmail.com.")
+    if len(_global_hits) >= GLOBAL_LIMIT_PER_MINUTE:
+        raise HTTPException(status_code=429, detail="Karma is busy right now. Please try again in a minute.")
+    hits.append(now)
+    _global_hits.append(now)
+    if len(_hits) > 5_000:  # drop idle visitors so memory stays bounded
+        for key in [k for k, v in _hits.items() if not v or now - v[-1] > window]:
+            del _hits[key]
+
+_client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
 
 @app.get("/api/health")
 async def health():
@@ -68,12 +114,15 @@ async def health():
     }
 
 @app.post("/api/chat")
-async def chat_endpoint(payload: ChatRequest):
+async def chat_endpoint(payload: ChatRequest, request: Request):
     message = payload.message.strip()
     if not message:
         raise HTTPException(status_code=400, detail="Empty message")
-    if not GEMINI_API_KEY:
-        raise HTTPException(status_code=503, detail="Chat is not configured. Add GEMINI_API_KEY in Vercel Environment Variables.")
+    if _client is None:
+        raise HTTPException(status_code=503, detail="Karma is offline right now. You can email Aary at tagareaary@gmail.com.")
+    if sum(len(item.text) for item in payload.history) > MAX_HISTORY_CHARS:
+        raise HTTPException(status_code=413, detail="This conversation is too long. Please refresh the page to start a new one.")
+    check_rate_limit(client_ip(request))
 
     contents = [
         {"role": item.role, "parts": [{"text": item.text}]}
@@ -82,8 +131,7 @@ async def chat_endpoint(payload: ChatRequest):
     contents.append({"role": "user", "parts": [{"text": message}]})
 
     def ask_gemini() -> str:
-        client = genai.Client(api_key=GEMINI_API_KEY)
-        response = client.models.generate_content(
+        response = _client.models.generate_content(
             model=GEMINI_MODEL,
             contents=contents,
             config={
